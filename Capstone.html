@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المرور الذكي والتحول الرقمي – SDG 11</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { font-family: 'Tahoma', sans-serif; background-color: #f0f2f5; font-size: 20px; color: #222; margin:0; padding:0; }
+    header { background-color: #0057b7; color: #fff; text-align: center; padding: 30px; font-size: 28px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+    .section { margin: 30px auto; max-width: 1100px; padding: 25px; border-radius: 15px; background-color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .section:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    h2 { font-weight: bold; color: #0057b7; margin-bottom: 15px; }
+    p { line-height: 1.6; margin-bottom: 15px; }
+    #map { width: 100%; height: 450px; border-radius: 12px; border: 2px solid #0057b7; }
+    .chart-box { margin-top: 25px; }
+    .card { background-color: #e8f0fe; padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 6px solid #0057b7; }
+    .card h3 { margin-top: 0; color: #0057b7; }
+    .highlight { color: #f39c12; font-weight: bold; }
+    .innovative-solution { border-left: 6px solid #27ae60; background-color: #e6f8ed; }
+    .btn-group { margin-top: 15px; }
+    .btn { background-color: #0057b7; color: #fff; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; margin-right: 10px; transition: background-color 0.3s; }
+    .btn:hover { background-color: #003d80; }
+  </style>
+</head>
+<body>
+
+<header>🚦 المرور الذكي والتحول الرقمي – SDG 11</header>
+
+<div class="section card">
+  <h3>مقدمة عن المرور الذكي</h3>
+  <p>المرور الذكي هو نظام متطور يستخدم التكنولوجيا الحديثة مثل الإشارات الذكية، الحساسات، والكاميرات لتحسين حركة المرور، تقليل الاختناقات، وتوفير الوقت والطاقة للمواطنين.</p>
+  <p>هذا النظام جزء من أهداف التنمية المستدامة SDG 11 لجعل المدن والمجتمعات الحضرية أكثر أمانًا وكفاءة.</p>
+</div>
+
+<div class="section card">
+  <h2>شرح Dashboard (إنجليزي)</h2>
+  <p>This dashboard demonstrates how digital traffic systems (smart lights, sensors, and monitoring) enhance traffic flow, reduce congestion, and improve road safety in cities.</p>
+  <h2>شرح Dashboard (عربي)</h2>
+  <p>تعرض لوحة القيادة كيف أن أنظمة المرور الذكي (إشارات ذكية، حساسات، مراقبة) يمكنها تحسين حركة المرور وتقليل الازدحام وزيادة السلامة على الطرق.</p>
+</div>
+
+<div class="section card innovative-solution">
+  <h2>مشكلة في حركة المرور وحل مبتكر</h2>
+  <p><span class="highlight">المشكلة:</span> ازدحام شديد عند بعض التقاطعات بسبب توقف السيارات للتحميل والتفريغ.</p>
+  <p><span class="highlight">الحل المبتكر:</span> نظام ذكي لتحديد أماكن تحميل/تفريغ مؤقتة مع إشارات ضوئية متصلة بالـ Dashboard. الإشارات تعطي أولوية للسيارات العابرة في وقت الذروة، وتسمح للسيارات المتوقفة بالتحميل فقط في الأوقات الأقل ازدحامًا، باستخدام تحليل لحظي للبيانات من الحساسات والكاميرات.</p>
+</div>
+
+<div class="section card">
+  <h2>خريطة تفاعلية لحركة المرور</h2>
+  <p>يمكنك التفاعل مع الخريطة لرؤية نقاط المرور الذكي المختلفة في القاهرة.</p>
+  <div id="map"></div>
+</div>
+
+<div class="section chart-box card">
+  <h2>مخطط تبني الحلول الذكية</h2>
+  <p>يمكنك عرض تأثير كل حل على حركة المرور:</p>
+  <div class="btn-group">
+    <button class="btn" onclick="updateChart('digital')">الخدمات الرقمية</button>
+    <button class="btn" onclick="updateChart('smartTransport')">النقل الذكي</button>
+    <button class="btn" onclick="updateChart('innovative')">الحل المبتكر</button>
+    <button class="btn" onclick="updateChart('all')">كل الحلول</button>
+  </div>
+  <canvas id="trafficChart"></canvas>
+</div>
+
+<script>
+  // Leaflet map
+  var map = L.map('map').setView([30.0444, 31.2357], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+  var smartPoints = [
+    {coords: [30.0444, 31.2357], name: "القاهرة - نقطة 1"},
+    {coords: [30.0500, 31.2300], name: "القاهرة - نقطة 2"},
+    {coords: [30.0400, 31.2400], name: "القاهرة - نقطة 3"}
+  ];
+
+  smartPoints.forEach(p => {
+    L.marker(p.coords).addTo(map).bindPopup(p.name);
+  });
+
+  // Chart.js
+  const ctx = document.getElementById('trafficChart');
+
+  const solutionsData = {
+    digital: [15, 25, 40, 55, 70, 82, 90],
+    smartTransport: [5, 10, 15, 25, 40, 50, 65],
+    innovative: [0, 5, 15, 30, 50, 65, 80],
+    all: [
+      [15, 25, 40, 55, 70, 82, 90],
+      [5, 10, 15, 25, 40, 50, 65],
+      [0, 5, 15, 30, 50, 65, 80]
+    ]
+  };
+
+  let chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ["2018","2019","2020","2021","2022","2023","2024"],
+      datasets: [
+        {
+          label: "تبني الخدمات الرقمية (%)",
+          data: solutionsData.digital,
+          borderColor: "#0057b7",
+          backgroundColor: "rgba(0,87,183,0.2)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4
+        }
+      ]
+    },
+    options: { 
+      responsive: true,
+      plugins: { tooltip: { mode: 'index', intersect: false }, legend: { position: 'top' } },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'النسبة (%)' } },
+        x: { title: { display: true, text: 'السنة' } }
+      }
+    }
+  });
+
+  function updateChart(type) {
+    if(type === 'digital'){
+      chart.data.datasets = [{
+        label: "تبني الخدمات الرقمية (%)",
+        data: solutionsData.digital,
+        borderColor: "#0057b7",
+        backgroundColor: "rgba(0,87,183,0.2)",
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4
+      }];
+    } else if(type === 'smartTransport'){
+      chart.data.datasets = [{
+        label: "استخدام النقل الذكي (%)",
+        data: solutionsData.smartTransport,
+        borderColor: "#f39c12",
+        backgroundColor: "rgba(243,156,18,0.2)",
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4
+      }];
+    } else if(type === 'innovative'){
+      chart.data.datasets = [{
+        label: "الحل المبتكر – تحسين التقاطعات (%)",
+        data: solutionsData.innovative,
+        borderColor: "#27ae60",
+        backgroundColor: "rgba(39,174,96,0.2)",
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4
+      }];
+    } else if(type === 'all'){
+      chart.data.datasets = [
+        {
+          label: "تبني الخدمات الرقمية (%)",
+          data: solutionsData.all[0],
+          borderColor: "#0057b7",
+          backgroundColor: "rgba(0,87,183,0.2)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4
+        },
+        {
+          label: "استخدام النقل الذكي (%)",
+          data: solutionsData.all[1],
+          borderColor: "#f39c12",
+          backgroundColor: "rgba(243,156,18,0.2)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4
+        },
+        {
+          label: "الحل المبتكر – تحسين التقاطعات (%)",
+          data: solutionsData.all[2],
+          borderColor: "#27ae60",
+          backgroundColor: "rgba(39,174,96,0.2)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4
+        }
+      ];
+    }
+    chart.update();
+  }
+</script>
+
+</body>
+</html>
